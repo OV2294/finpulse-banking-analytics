@@ -1,0 +1,5 @@
+model,MAE,RMSE,MAPE
+SARIMA,3640.7,4775.86,14.47
+Exponential smoothing,1199.06,1843.28,4.86
+Moving average (3 months),2027.17,5136.05,5.65
+Seasonal naive,3941.25,4494.77,14.27

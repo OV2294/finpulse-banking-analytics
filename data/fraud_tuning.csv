@@ -1,0 +1,8 @@
+measure,value
+CV PR-AUC mean,0.937
+CV PR-AUC std,0.028
+Chosen min leaf,10.0
+Chosen threshold,0.45
+Test precision,0.839
+Test recall,0.887
+Test F1,0.862

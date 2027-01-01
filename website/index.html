@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Transaction Pulse</title>
+    <meta name="claude:search"
+        content="A scroll-driven 3D showcase of a banking transaction forecasting and fraud anomaly project. Monthly activity forms a skyline, with model tables, an alert threshold slider and a forecast chart.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #06131f;
+            --fg: #eef4f2;
+            --g: #e8c268;
+            --t: #1fb6a6;
+            --r: #ff6b6b;
+            box-sizing: border-box;
+            padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font: 400 16px/1.65 Manrope, system-ui, sans-serif
+        }
+
+        canvas#w {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(#03100f, #0a3030 50%, #3f6b66 74%, #081a1c)
+        }
+
+        main {
+            position: relative;
+            z-index: 1
+        }
+
+        section {
+            display: flex;
+            align-items: center;
+            padding: 2.5vh 6vw
+        }
+
+        .p {
+            width: min(520px, 100%);
+            background: #06131fd9;
+            padding: 28px 0 28px 26px;
+            padding-right: 22px;
+            border-left: 2px solid var(--g)
+        }
+
+        h1,
+        h2 {
+            font-family: Fraunces, Georgia, serif;
+            line-height: 1.05;
+            margin-bottom: 18px
+        }
+
+        h1 {
+            font-size: clamp(3rem, 9vw, 7rem)
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4.5vw, 3.2rem)
+        }
+
+        .x {
+            overflow-x: auto;
+            margin-top: 18px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+            font-size: .9rem
+        }
+
+        th,
+        td {
+            text-align: right;
+            padding: 8px 6px;
+            border-bottom: 1px solid #ffffff22
+        }
+
+        th {
+            color: var(--g)
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left
+        }
+
+        input {
+            width: 100%;
+            accent-color: var(--t);
+            margin: 18px 0
+        }
+
+        b {
+            color: var(--g)
+        }
+
+        svg {
+            width: 100%;
+            margin-top: 16px
+        }
+
+        small {
+            display: block;
+            opacity: .75;
+            margin-top: 14px
+        }
+
+        @media(max-width:700px) {
+            section {
+                align-items: flex-end
+            }
+        }
+
+        .p {
+            position: relative;
+            width: min(600px, 100%);
+            min-width: 0;
+            padding: clamp(20px, 3.5vw, 36px);
+            border-left: 0;
+            border-radius: 30px;
+            overflow-wrap: break-word;
+            background: linear-gradient(135deg, #ffffff24, #ffffff08 40%, #1fb6a614), #06131f8c;
+            backdrop-filter: blur(18px) saturate(170%);
+            -webkit-backdrop-filter: blur(18px) saturate(170%);
+            border: 1px solid #ffffff30;
+            box-shadow: inset 1px 1px 1px #ffffff66, inset -1px -1px 1px #7fe3c844, inset 0 0 28px #ffffff10, 0 24px 60px #0008
+        }
+
+        .p::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(420px circle at var(--mx, 20%) var(--my, 0%), #ffffff26, transparent 60%)
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 6vw, 4.4rem)
+        }
+
+        h2 {
+            font-size: clamp(1.7rem, 3.6vw, 2.6rem)
+        }
+
+        table {
+            table-layout: auto;
+            font-size: clamp(.72rem, 2.6vw, .9rem)
+        }
+
+        th,
+        td {
+            padding: 8px 5px;
+            vertical-align: top
+        }
+
+        td:not(:first-child) {
+            white-space: nowrap
+        }
+
+        @media(max-width:700px) {
+            section {
+                padding: 1.5vh 4vw
+            }
+        }
+
+        nav {
+            position: fixed;
+            top: env(safe-area-inset-top, 0px);
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 22px;
+            align-items: center;
+            padding: 12px 5vw;
+            background: #0a2647f2;
+            border-bottom: 3px solid #d4a640
+        }
+
+        nav strong {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-right: auto;
+            font: 600 1.2rem Fraunces, Georgia, serif
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: .9rem
+        }
+
+        nav a:hover,
+        nav a:focus-visible {
+            color: #ffd978
+        }
+
+        section {
+            scroll-margin-top: 60px
+        }
+
+        section:first-of-type {
+            min-height: 100vh;
+            padding-top: 80px
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        .p {
+            --g: #0a4a86;
+            color: #10233d;
+            background: linear-gradient(135deg, #fffffff2, #eef5ffd9);
+            border-radius: 18px;
+            border-top: 5px solid #d4a640
+        }
+
+        .p b {
+            color: #0a4a86
+        }
+
+        th,
+        td {
+            border-color: #0a264722
+        }
+
+        .p small {
+            color: #47607d
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            margin: 20px 0
+        }
+
+        dt,
+        dd {
+            padding: 9px 0;
+            border-bottom: 1px solid #0a264722
+        }
+
+        dd {
+            text-align: right;
+            font-weight: 700
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: #0a4a86;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            margin: 0 8px 8px 0
+        }
+
+        .btn+.btn {
+            background: #d4a640;
+            color: #10233d
+        }
+
+        footer {
+            background: #0a2647;
+            border-top: 3px solid #d4a640;
+            padding: 26px 5vw;
+            font-size: .85rem
+        }
+
+        @media(max-width:700px) {
+            nav a {
+                font-size: .78rem
+            }
+        }
+
+        @media(max-width:700px) {
+            nav {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 16px;
+                padding: 10px 14px
+            }
+
+            nav strong {
+                font-size: 1rem;
+                white-space: nowrap
+            }
+
+            nav strong svg {
+                display: none
+            }
+
+            section {
+                padding: 1.5vh 12px
+            }
+
+            section:first-of-type {
+                padding-top: 46vh;
+                align-items: flex-end
+            }
+
+            .p {
+                padding: 18px 16px;
+                background: #fffffff0
+            }
+
+            h1 {
+                font-size: 2.3rem
+            }
+
+            table {
+                font-size: .72rem
+            }
+
+            .btn {
+                padding: 10px 14px
+            }
+        }
+    </style>
+</head>
+
+<body><canvas id="w" aria-hidden="true"></canvas>
+    <nav aria-label="Main"><strong><svg style="width:28px;margin:0" viewBox="0 0 32 32" aria-hidden="true">
+                <path fill="#d4a640" d="M16 2 2 10v3h28v-3zM5 15h4v11H5zm9 0h4v11h-4zm9 0h4v11h-4zM2 28h28v3H2z" />
+            </svg>FinPulse</strong><a href="#data">Activity</a><a href="#anomalies">Anomalies</a><a
+            href="#models">Models</a><a href="#fraud">Fraud</a><a href="#threshold">Alerts</a><a
+            href="#forecast">Forecast</a></nav>
+    <main>
+        <section>
+            <div class="p">
+                <h1>FinPulse</h1>
+                <p>Banking transaction forecasting and fraud anomaly analysis on a real Czech bank’s records, 1993–1998.
+                </p>
+                <dl>
+                    <dt>Transactions analysed</dt>
+                    <dd id="hn"></dd>
+                    <dt>Period</dt>
+                    <dd>1993–1998</dd>
+                    <dt>Flagged days</dt>
+                    <dd id="ha"></dd>
+                </dl><a class="btn" href="#models">View results</a><a class="btn" href="#threshold">Try fraud alerts</a>
+            </div>
+        </section>
+        <section id="data">
+            <div class="p">
+                <h2>Six years of growth</h2>
+                <p><b id="n"></b> transactions. The chart shows transactions per month, rising as the bank’s activity
+                    grows.</p><svg class="mc" viewBox="0 0 500 160" role="img" aria-label="Monthly transactions"></svg>
+                <p></p>
+            </div>
+        </section>
+        <section id="anomalies" data-s="a">
+            <div class="p">
+                <h2>Unusual days</h2>
+                <p><svg class="mc" data-red viewBox="0 0 500 160" role="img"
+                        aria-label="Months with flagged days"></svg></p>
+                <p>Red dots are months containing at least one of the <b id="a"></b> days flagged by Isolation Forest.
+                    These are not confirmed fraud. The year 1993 is left out.</p>
+            </div>
+        </section>
+        <section id="models">
+            <div class="p">
+                <h2>Forecasting models</h2>
+                <p>One-day-ahead error on 1998.</p>
+                <div class="x" id="mr"></div>
+                <p style="margin-top:22px">Monthly forecasts for 1998.</p>
+                <div class="x" id="mm"></div>
+            </div>
+        </section>
+        <section id="fraud">
+            <div class="p">
+                <h2>Fraud detection</h2>
+                <p>Fraud is <b>simulated</b> in a copy of the data and tested on 1998.</p>
+                <div class="x" id="f"></div>
+                <p style="margin-top:20px">Patterns left out of training were caught less often:</p>
+                <div class="x" id="u"></div>
+            </div>
+        </section>
+        <section id="threshold">
+            <div class="p">
+                <h2>Set the alert threshold</h2><label for="s">Random forest score needed to raise an alert: <b
+                        id="sv"></b></label><input id="s" type="range" min="0.5" max="0.95" step="0.05" value="0.5">
+                <p id="o" aria-live="polite"></p>
+            </div>
+        </section>
+        <section id="forecast">
+            <div class="p">
+                <h2>The next 90 days</h2>
+                <p>Random forest forecast of daily transactions after the data ends.</p><svg viewBox="0 0 500 180"
+                    role="img" aria-label="90 day forecast">
+                    <polyline id="fc" fill="none" stroke="#1fb6a6" stroke-width="2" />
+                </svg><small id="fr"></small><small>Unverified: the dataset has no 1999 records.</small>
+            </div>
+        </section>
+    </main>
+    <footer style="position:relative;z-index:1">Transaction Pulse is an MSc Data Science student project, not a real
+        bank or banking service. Data: PKDD’99 (Berka). Fraud cases are simulated.</footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const D = { "m": [177, 395, 676, 913, 1306, 1880, 2399, 2938, 3441, 3989, 4422, 5669, 9139, 5601, 6255, 6549, 7059, 7916, 7398, 7599, 7844, 8197, 8274, 9795, 15492, 8682, 9304, 9519, 9938, 10930, 10431, 10766, 11013, 11431, 11741, 13774, 21405, 12507, 13297, 13754, 14308, 15885, 15500, 16299, 16883, 17538, 17943, 21460, 33058, 19202, 20491, 20922, 21686, 23831, 22481, 22979, 23324, 23995, 24168, 28268, 42939, 23993, 25341, 25297, 25634, 27833, 25582, 25621, 25448, 25689, 25340, 23553], "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], "n": 1056306, "a": 37, "mr": [["Seasonal naive", 976.28, 2212.71, 130.54, NaN], ["Ridge regression", 590.07, 1171.42, 137.28, 536.56], ["Random forest", 110.41, 313.83, 10.17, 122.22], ["Gradient boosting", 121.34, 359.81, 10.27, 138.5]], "mm": [["SARIMA", 3640.7, 4775.86, 14.47], ["Exponential smoothing", 1199.06, 1843.28, 4.86], ["Moving average (3 months)", 2027.17, 5136.05, 5.65], ["Seasonal naive", 3941.25, 4494.77, 14.27]], "f": [["Logistic regression", 0.888, 0.781, 0.831, 0.882], ["Random forest", 0.855, 0.874, 0.864, 0.923], ["Gradient boosting", 0.812, 0.861, 0.835, 0.906], ["Isolation forest", 0.206, 0.292, 0.242, 0.247]], "u": [["spike", 0.046], ["burst", 0.331], ["drain", 0.561]], "fc": [457, 510, 544, 578, 788, 926, 1086, 1179, 1227, 1255, 1274, 1332, 1261, 1306, 527, 458, 418, 403, 383, 362, 330, 306, 290, 283, 273, 270, 265, 257, 253, 250, 7785, 336, 345, 331, 328, 1091, 1130, 1113, 1142, 1124, 1115, 1103, 1399, 1156, 1177, 354, 337, 337, 331, 287, 260, 233, 227, 218, 218, 218, 216, 222, 8289, 328, 332, 320, 317, 1105, 1147, 1105, 1144, 1125, 1120, 1110, 1400, 1191, 1195, 358, 335, 334, 331, 294, 271, 239, 239, 230, 223, 220, 217, 222, 222, 227, 228, 8721], "fl": [[0.979, 1], [1.0, 1], [0.999, 1], [1.0, 1], [1.0, 1], [0.99, 1], [0.998, 1], [0.826, 1], [0.795, 1], [0.952, 1], [0.961, 1], [0.893, 1], [0.998, 1], [0.988, 1], [0.999, 1], [0.981, 1], [0.967, 1], [0.966, 1], [0.938, 1], [0.96, 1], [0.969, 1], [0.559, 0], [0.521, 1], [0.689, 0], [0.988, 1], [0.991, 1], [0.996, 1], [0.804, 1], [0.832, 1], [0.97, 1], [0.766, 0], [0.74, 0], [0.72, 0], [0.801, 0], [0.532, 0], [0.527, 1], [0.953, 1], [0.946, 1], [0.954, 1], [0.98, 1], [0.96, 1], [0.599, 0], [0.826, 1], [0.979, 1], [0.989, 1], [0.982, 1], [0.627, 1], [0.995, 1], [0.963, 1], [0.991, 1], [0.99, 1], [0.996, 1], [0.803, 0], [0.865, 0], [0.636, 0], [0.618, 0], [0.634, 0], [0.687, 0], [0.631, 0], [0.545, 1], [0.786, 1], [0.958, 1], [0.979, 1], [0.976, 1], [0.961, 1], [0.992, 1], [0.939, 1], [0.982, 1], [0.993, 1], [0.876, 1], [0.911, 1], [0.953, 1], [0.954, 1], [0.642, 0], [0.989, 1], [0.855, 1], [0.987, 1], [0.946, 1], [0.978, 1], [0.638, 0], [0.605, 0], [0.628, 0], [0.949, 1], [0.987, 1], [0.996, 1], [0.986, 1], [0.978, 1], [0.996, 1], [0.967, 1], [0.988, 1], [0.997, 1], [0.606, 1], [0.747, 1], [0.594, 1], [0.606, 0], [0.609, 0], [0.524, 0], [0.993, 1], [0.992, 1], [0.99, 1], [0.999, 1], [0.995, 1], [0.984, 1], [0.967, 1], [0.848, 1], [0.895, 1], [0.95, 1], [0.955, 1], [0.951, 1], [0.993, 1], [0.984, 1], [0.576, 1], [0.994, 1], [0.966, 1], [0.973, 1], [0.828, 1], [0.978, 1], [0.995, 1], [0.993, 1], [0.98, 1], [0.984, 1], [0.942, 1], [0.642, 1], [0.913, 1], [0.971, 0], [0.916, 1], [0.918, 1], [0.927, 1], [0.902, 1], [0.958, 1], [0.899, 1], [0.847, 1], [0.859, 1], [0.98, 1], [0.71, 1], [0.952, 1], [0.982, 1], [0.965, 1], [0.984, 1], [0.961, 1], [0.983, 1], [0.99, 1], [0.984, 1], [0.992, 1], [0.72, 1], [0.943, 1], [0.929, 1], [0.957, 1], [0.982, 1], [0.91, 1], [0.861, 1], [0.786, 1], [0.954, 1], [0.986, 1], [0.768, 1], [0.96, 1], [0.978, 1], [0.925, 1], [0.969, 1], [0.958, 1], [0.98, 1], [0.987, 1], [0.996, 1], [0.989, 1], [0.941, 1], [0.888, 1], [0.737, 1], [0.657, 0], [0.839, 1], [0.856, 1], [0.872, 1], [0.884, 1], [0.932, 1], [0.785, 1], [0.853, 1], [0.964, 0], [0.9, 1], [0.885, 1], [0.905, 1], [0.984, 1], [0.984, 1], [0.926, 1], [0.884, 1], [0.976, 1], [0.99, 1], [0.813, 1], [0.544, 1], [0.721, 1], [0.58, 1], [0.635, 1], [0.515, 1], [0.988, 1], [0.98, 1], [0.993, 1], [0.997, 1], [0.988, 1], [0.893, 1], [0.975, 1], [0.998, 1], [0.943, 1], [0.867, 1], [0.654, 1], [0.654, 1], [0.934, 1], [0.962, 1], [0.959, 1], [0.997, 1], [0.996, 1], [0.957, 1], [0.976, 1], [0.54, 0], [0.983, 1], [0.965, 1], [0.996, 1], [0.975, 1], [0.575, 0], [0.959, 1], [0.579, 1], [0.923, 1], [0.994, 1], [0.934, 1], [0.733, 1], [0.889, 1], [0.98, 1], [0.688, 1], [0.992, 1], [0.993, 1], [0.691, 1], [0.966, 1], [0.594, 0], [0.925, 1], [0.96, 1], [0.9, 1], [0.999, 1], [0.99, 1], [0.575, 0], [0.973, 1], [0.73, 1], [0.629, 1], [0.767, 1], [0.989, 1], [0.976, 1], [0.977, 1], [1.0, 1], [0.969, 1], [0.977, 1], [0.972, 1], [0.988, 1], [0.981, 1], [0.977, 1], [0.881, 1], [0.934, 1], [0.977, 1], [0.979, 1], [0.988, 1], [0.979, 1], [0.986, 1], [0.992, 1], [0.997, 1], [0.989, 1], [0.959, 1], [0.695, 1], [0.705, 1], [0.94, 1], [0.954, 1], [0.985, 1], [0.99, 1], [0.973, 1], [0.97, 1], [0.904, 0], [0.923, 1], [0.961, 1], [0.967, 1], [0.792, 0], [0.99, 0], [0.976, 1], [0.976, 1], [0.934, 1], [0.963, 1], [0.941, 1], [0.965, 1], [0.732, 0], [0.959, 1], [0.997, 1], [1.0, 1], [0.98, 1], [0.963, 1], [0.996, 1], [0.652, 1], [0.605, 1], [0.617, 1], [0.971, 1], [0.908, 1], [0.951, 1], [0.988, 1], [0.957, 1], [0.987, 1], [0.964, 1], [0.964, 1], [0.962, 1], [0.985, 1], [0.689, 0], [0.847, 0], [0.796, 1], [0.912, 1], [0.989, 1], [0.679, 1], [0.558, 0], [0.569, 1], [0.978, 1], [0.993, 1], [0.993, 1], [0.797, 1], [0.971, 1], [0.995, 1], [0.765, 1], [0.936, 1], [0.88, 1], [0.818, 1], [0.915, 1], [0.632, 1], [0.779, 1], [0.985, 1], [0.978, 1], [0.995, 1], [0.996, 1], [0.723, 1], [0.971, 1], [0.989, 1], [0.986, 1], [0.622, 0], [0.603, 0], [0.822, 0], [0.934, 1], [0.982, 1], [0.969, 1], [0.891, 1], [0.532, 0], [0.694, 0], [0.831, 0], [0.632, 1], [0.896, 1], [0.972, 1], [0.596, 1], [0.625, 1], [0.927, 1], [0.749, 1], [0.986, 1], [0.984, 1], [0.966, 1], [0.906, 1], [0.927, 1], [0.664, 0], [0.787, 0], [0.55, 0], [0.695, 0], [0.86, 0], [0.953, 1], [0.537, 1], [0.94, 0], [0.944, 1], [0.964, 1], [0.957, 1], [0.92, 1], [0.946, 1], [0.962, 1], [0.596, 1], [0.907, 1], [0.96, 1], [0.954, 1], [0.979, 1], [0.99, 1], [0.997, 1], [0.998, 1], [0.948, 1], [0.97, 1], [0.871, 1], [0.623, 0], [0.923, 1], [0.691, 1], [0.889, 0], [0.584, 1], [0.748, 1], [0.929, 1], [0.918, 1], [0.931, 1], [0.964, 1], [0.978, 1], [0.99, 1], [0.997, 1], [0.931, 1], [0.864, 0], [0.905, 1], [0.949, 1], [0.934, 1], [0.901, 1], [0.995, 1], [1.0, 1], [0.959, 1], [0.947, 1], [0.736, 1], [0.599, 1], [0.712, 1], [0.763, 1], [0.98, 1], [0.995, 1], [0.988, 1], [0.983, 1], [0.998, 1], [0.735, 1], [0.859, 1], [0.992, 1], [0.992, 1], [0.973, 1], [0.898, 1], [0.993, 1], [0.873, 1], [0.973, 1], [0.942, 1], [0.863, 1], [0.658, 0], [0.656, 0], [0.635, 0], [0.965, 1], [0.981, 1], [0.999, 1], [0.777, 1], [0.891, 1], [0.952, 1], [0.955, 1], [0.978, 1], [0.992, 1], [0.988, 1], [0.923, 1], [0.907, 1], [0.982, 1], [0.984, 1], [0.844, 0], [0.993, 1], [0.981, 1], [0.975, 1], [0.553, 0], [0.883, 1], [0.56, 0], [0.51, 0], [0.554, 1], [0.516, 1], [0.987, 1], [0.936, 1], [0.912, 1], [1.0, 1], [0.957, 1], [0.939, 1], [0.969, 1], [1.0, 1], [0.998, 1], [0.979, 1], [0.973, 1], [0.992, 1], [0.989, 1], [0.999, 1], [0.994, 1], [0.742, 1], [0.587, 0], [0.533, 0], [0.647, 0], [0.987, 1], [0.981, 1], [0.915, 1], [0.518, 1], [0.977, 1], [0.761, 1], [1.0, 1], [0.89, 1], [0.89, 1], [0.717, 1], [0.968, 1], [0.713, 1], [0.713, 1], [0.868, 1], [0.83, 1], [0.921, 1], [0.895, 1], [0.872, 1], [0.999, 1], [0.964, 1], [0.967, 1], [0.975, 1], [0.99, 1], [1.0, 1], [0.569, 1], [0.918, 1], [0.763, 1], [0.984, 1], [0.973, 1], [0.978, 1], [0.996, 1], [0.766, 1], [0.954, 1], [0.776, 1], [0.933, 0], [0.604, 0], [0.653, 0], [0.615, 0], [0.827, 0], [0.987, 1], [0.999, 1], [0.965, 1], [0.966, 1], [0.975, 1], [0.971, 1], [0.97, 1], [0.983, 1], [0.988, 1], [0.99, 1], [0.998, 1], [0.957, 1], [0.993, 1], [0.971, 1], [0.966, 1], [0.783, 1], [0.967, 1], [0.957, 1], [0.972, 1], [0.655, 1], [0.955, 1], [0.991, 1], [0.977, 1], [0.977, 1], [0.97, 1], [0.98, 1], [0.872, 1], [0.931, 1], [0.77, 1], [0.873, 1], [0.851, 1], [0.715, 1], [0.933, 1], [0.956, 1], [0.927, 1], [0.572, 0], [0.991, 1], [0.997, 1], [0.982, 1], [0.969, 1], [0.97, 1], [0.973, 1], [0.99, 1], [0.679, 0], [0.959, 1], [0.978, 1], [0.986, 1], [0.997, 1], [0.975, 1], [0.991, 1], [0.715, 1], [0.978, 1], [0.709, 1], [0.968, 1], [0.858, 1], [0.848, 1], [0.917, 1], [0.999, 1], [0.998, 1], [0.946, 1], [0.55, 0], [0.998, 1], [1.0, 1], [0.963, 1], [0.894, 1], [0.622, 0], [0.82, 0], [0.897, 0], [0.975, 0], [0.938, 1], [0.947, 1], [0.994, 1], [0.715, 0], [0.867, 1], [0.947, 1], [0.986, 1], [0.927, 1], [0.982, 1], [0.969, 1], [0.98, 1], [0.987, 1], [0.932, 1], [0.986, 1], [0.99, 1], [0.991, 1], [0.933, 1], [0.98, 1], [0.976, 1], [0.997, 1], [0.994, 1], [0.992, 1], [0.776, 1], [0.753, 1], [0.912, 1], [0.982, 1], [1.0, 1], [0.808, 0], [0.757, 1], [0.844, 1], [0.774, 1], [0.757, 1], [0.961, 1], [0.803, 1], [0.861, 1], [0.567, 1], [0.947, 1], [1.0, 1], [0.99, 1], [0.998, 1], [0.998, 1], [1.0, 1], [0.905, 1], [0.987, 1], [0.947, 1], [0.968, 1], [0.982, 1], [0.633, 1], [0.937, 1], [0.891, 1], [0.908, 1], [0.968, 1], [0.719, 0], [0.683, 0], [0.65, 1], [0.762, 1], [0.899, 1], [0.896, 1], [0.98, 1], [0.91, 1], [0.876, 0], [0.528, 1], [0.902, 1], [0.99, 1], [0.549, 0], [0.894, 1], [0.981, 1], [0.989, 1], [0.835, 1], [0.907, 1], [0.975, 1], [0.974, 1], [0.994, 1], [0.998, 1], [0.991, 1], [0.994, 1], [0.977, 1], [0.765, 1], [0.978, 1], [0.983, 1], [0.528, 1], [0.691, 1], [0.697, 1], [0.837, 1], [0.713, 1], [0.723, 1], [0.638, 0], [0.826, 1], [0.964, 1], [0.993, 1], [0.964, 1], [0.98, 1], [0.992, 1], [0.729, 0], [0.788, 1], [0.992, 0], [0.962, 1], [0.951, 1], [0.985, 1], [0.992, 1], [0.639, 0], [0.865, 0], [0.612, 0], [0.902, 0], [0.626, 0], [0.882, 0], [0.532, 0], [0.728, 0], [0.886, 0], [0.811, 0], [0.708, 0], [0.73, 1], [0.799, 1], [0.84, 1], [0.899, 1], [0.961, 1], [0.929, 1], [0.636, 1], [0.653, 1], [0.982, 1], [0.949, 1], [0.876, 1], [0.8, 1], [0.984, 1], [0.992, 1], [0.641, 1], [0.55, 0], [0.555, 0], [0.963, 1], [0.623, 0], [0.988, 1], [0.922, 1], [0.975, 1], [0.98, 1], [0.993, 1], [0.996, 1], [0.984, 1], [0.977, 1], [0.981, 1], [0.975, 1], [0.683, 0], [0.771, 0], [0.887, 1], [0.93, 0], [0.847, 1], [0.985, 1], [0.919, 1], [0.986, 1], [0.983, 1], [0.996, 1], [0.935, 1], [0.933, 1], [0.898, 1], [0.984, 1], [0.99, 1], [0.988, 1], [0.731, 1], [0.645, 1], [0.775, 0], [0.66, 0], [0.519, 0], [0.98, 0], [0.88, 1], [0.931, 1], [0.974, 1], [0.998, 1], [0.501, 0], [0.571, 0], [0.538, 0], [0.988, 0], [0.992, 1], [0.97, 1], [0.986, 1], [0.961, 1], [0.995, 1], [0.55, 0], [0.673, 1], [0.978, 1], [1.0, 1], [0.989, 1], [0.977, 1], [0.879, 1], [0.778, 0], [0.981, 0], [0.729, 1], [0.979, 1], [0.839, 1], [0.953, 1], [0.967, 1], [0.911, 1], [0.927, 1], [0.893, 1], [0.659, 0], [0.774, 0], [0.927, 1], [0.974, 1], [0.956, 1], [0.872, 1], [0.905, 1], [0.857, 1], [0.917, 1], [0.979, 1], [0.517, 0], [0.911, 1]], "tf": 761 }, $ = i => document.getElementById(i), fmt = v => v.toLocaleString();
+        $('n').textContent = $('hn').textContent = fmt(D.n); $('ha').textContent = D.a; $('a').textContent = D.a;
+        const tb = (id, h, r, k) => $(id).innerHTML = '<table><tr>' + h.map(x => `<th>${x}</th>`).join('') + '</tr>' + r.map(a => '<tr>' + h.map((_, i) => `<td>${i ? (+a[i]).toFixed(k) : a[0]}</td>`).join('') + '</tr>').join('') + '</table>';
+        tb('mr', ['Model', 'MAE', 'RMSE', 'MAPE %'], D.mr, 1); tb('mm', ['Model', 'MAE', 'RMSE', 'MAPE %'], D.mm, 1); tb('f', ['Model', 'Precision', 'Recall', 'F1'], D.f, 2);
+        tb('u', ['Pattern', 'Share caught'], D.u, 2);
+        document.querySelectorAll('.p').forEach(c => c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px') });
+        const top_ = Math.max(...D.m); document.querySelectorAll('.mc').forEach(v => { const P = D.m.map((n, i) => [i * 490 / 71 + 5, 150 - n / top_ * 140]); v.innerHTML = `<polyline fill="none" stroke="#0a4a86" stroke-width="2.5" points="${P.join(' ')}"/>` + ('red' in v.dataset ? P.map((p, i) => D.h[i] ? `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#d63a3a"/>` : '').join('') : '') });
+        const sl = $('s'), up = () => { const c = +sl.value, x = D.fl.filter(a => a[0] >= c - 1e-9), y = x.filter(a => a[1]).length; $('sv').textContent = c.toFixed(2); $('o').innerHTML = `<b>${fmt(x.length)}</b> alerts: ${fmt(y)} simulated fraud (of ${fmt(D.tf)}) and ${fmt(x.length - y)} false alarms.` }; sl.oninput = up; up();
+        const hi = Math.max(...D.fc), lo = Math.min(...D.fc); $('fc').setAttribute('points', D.fc.map((v, i) => i * 500 / 89 + ',' + (170 - (v - lo) / (hi - lo || 1) * 160)).join(' ')); $('fr').textContent = `Range: ${fmt(lo)} to ${fmt(hi)} transactions a day.`;
+        try {
+            const R = new THREE.WebGLRenderer({ canvas: $('w'), antialias: true, alpha: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
+            const S = new THREE.Scene(); S.fog = new THREE.Fog(0x3f6b66, 30, 110);
+            // aerial perspective: distance fades contrast and shifts towards blue haze
+            THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+float k=smoothstep(fogNear,fogFar,fogDepth);
+float lum=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
+gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(lum)*vec3(.85,1.,1.2),k*.6);
+gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,k*k*.9+k*.1);
+#endif`;
+            R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+            // environment light so PBR surfaces have something to reflect
+            const E = new THREE.Scene(); E.background = new THREE.Color(0x16324a);
+            [[0xffd9a0, 14, 10, 8], [0x66ccdd, -14, 6, -6], [0x8899ff, 0, 16, -12]].forEach(a => { const q = new THREE.Mesh(new THREE.SphereGeometry(4), new THREE.MeshBasicMaterial({ color: a[0] })); q.position.set(a[1], a[2], a[3]); E.add(q) });
+            S.environment = new THREE.PMREMGenerator(R).fromScene(E, .04).texture;
+            S.add(new THREE.AmbientLight(0x88aabb, .55)); const L = new THREE.DirectionalLight(0xffe2a0, 1); L.position.set(12, 22, 14); S.add(L);
+            const tex = (base, vary) => {
+                const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), G = v => `rgb(${v},${v},${v})`; x.fillStyle = G(base); x.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 2600; i++) { x.globalAlpha = .12; x.fillStyle = G(base + (Math.random() - .5) * vary | 0); x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, Math.random() ** 3 * 14 + .7, 0, 7); x.fill() }
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t
+            };
+            const rough = tex(150, 190), bump = tex(128, 120);
+            const sss = m => {
+                m.onBeforeCompile = h => {
+                    h.fragmentShader = h.fragmentShader.replace('#include <fog_fragment>', `
+vec3 V=normalize(vViewPosition);float rim=pow(1.-abs(dot(normal,V)),2.);
+gl_FragColor.rgb+=diffuse*vec3(.55,1.,.85)*rim*.35;
+#include <fog_fragment>`)
+                }; return m
+            };
+            const F = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0b2a2c, metalness: .5, roughness: .8, roughnessMap: rough, bumpMap: bump, bumpScale: .02 })); F.rotation.x = -Math.PI / 2; F.position.y = -.02; S.add(F);
+            // miniature bank, complete on all four sides
+            const stone = sss(new THREE.MeshPhysicalMaterial({ color: 0xe3dccb, roughness: .75, roughnessMap: rough, bumpMap: bump, bumpScale: .04, clearcoat: .3 }));
+            const gold = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: .28 });
+            const dark = new THREE.MeshStandardMaterial({ color: 0x0a2647, metalness: .7, roughness: .25 });
+            const add = (geo, mat, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; S.add(o); return o }, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 24) => new THREE.CylinderGeometry(a, b, h, n);
+            add(cyl(13, 13.6, .6, 64), dark, 0, .3, 0); add(new THREE.TorusGeometry(13, .16, 12, 96), gold, 0, .62, 0).rotation.x = Math.PI / 2;
+            [0, 1, 2].forEach(i => add(box(17 - i * .8, .35, 12 - i * .8), stone, 0, .78 + i * .35, 0));
+            add(box(11, 5, 6), stone, 0, 4.2, 0);
+            const column = (x, z) => { add(cyl(.32, .4, 4.6), stone, x, 4, z); add(box(.9, .25, .9), gold, x, 6.42, z); add(box(.9, .3, .9), stone, x, 1.8, z) };
+            for (let x = -6.5; x <= 6.5; x += 2.6) { column(x, 4.2); column(x, -4.2) }
+            [-1.6, 1.4].forEach(z => { column(-6.5, z); column(6.5, z) });
+            add(box(14.6, .8, 9.8), stone, 0, 6.95, 0); add(box(15, .18, 10.2), gold, 0, 7.45, 0);
+            const tri = new THREE.Shape(); tri.moveTo(-7, 0); tri.lineTo(7, 0); tri.lineTo(0, 2.3);
+            [3.9, -4.9].forEach(z => add(new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }), stone, 0, 7.5, z));
+            add(cyl(3, 3, 1.6, 40), stone, 0, 8.3, 0); add(new THREE.SphereGeometry(3, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 9.1, 0);
+            add(cyl(.5, .6, .9), stone, 0, 12.4, 0); add(new THREE.SphereGeometry(.4, 24, 16), gold, 0, 13.1, 0);
+            [1, -1].forEach(f => {
+                add(box(2, 3, .15), dark, 0, 3.2, f * 3.05); add(new THREE.TorusGeometry(.45, .07, 12, 32), gold, 0, 3.2, f * 3.17);
+                [-4, -2.4, 2.4, 4].forEach(x => { add(box(.95, 1.5, .12), dark, x, 3, f * 3.04); add(box(.95, 1.2, .12), dark, x, 5.2, f * 3.04) })
+            });
+            [[-8.6, 6], [8.6, 6], [-8.6, -6], [8.6, -6]].forEach(([x, z]) => { add(cyl(.08, .12, 2.6), dark, x, 1.9, z); add(new THREE.SphereGeometry(.28, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe6a8 }), x, 3.35, z) });
+            // coins with embossed faces and reeded edges
+            const draw = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t };
+            const face = sym => draw(256, 256, x => {
+                x.fillStyle = '#d9ac45'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#8a6414'; x.lineWidth = 9;[120, 98].forEach(r => { x.beginPath(); x.arc(128, 128, r, 0, 7); x.stroke() });
+                for (let a = 0; a < 6.28; a += .15) { x.fillStyle = '#fbe39a'; x.beginPath(); x.arc(128 + 109 * Math.cos(a), 128 + 109 * Math.sin(a), 4, 0, 7); x.fill() }
+                x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 112px Georgia'; x.fillStyle = '#fbe39a'; x.fillText(sym, 125, 128); x.fillStyle = '#8a6414'; x.fillText(sym, 130, 134)
+            });
+            const edge = draw(256, 8, x => { for (let i = 0; i < 256; i += 4) { x.fillStyle = i % 8 ? '#a97c1f' : '#f1cd6c'; x.fillRect(i, 0, 4, 8) } });
+            const metal = map => new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: .04, metalness: .85, roughness: .32, roughnessMap: rough });
+            const side = metal(edge), sets = ['₹', '$', '€', 'Kč'].map(c => { const m = metal(face(c)); return [side, m, m] }), cg = cyl(.75, .75, .14, 48);
+            const coins = Array.from({ length: 32 }, (_, i) => { const a = i * 2.4, d = 9.5 + i % 7 * 1.4, o = add(cg, sets[i % 4], Math.cos(a) * d, 3 + i * 5 % 13, Math.sin(a) * d); o.rotation.set(Math.PI / 2 + Math.sin(i), a, 0); return o });
+            const C = new THREE.PerspectiveCamera(45, 1, .1, 400); let fit = 1, phone = false;
+            const size = () => {
+                const W = innerWidth, H = innerHeight; phone = W <= 700; R.setSize(W, H, false); $('w').style.width = '100%'; $('w').style.height = '100%'; C.aspect = W / H;
+                fit = Math.max(1, 1.05 / C.aspect); C.setViewOffset(W, H, phone ? 0 : -W * .2, phone ? H * .22 : 0, W, H); C.updateProjectionMatrix(); S.fog.near = 35 * fit; S.fog.far = 130 * fit
+            }; size(); addEventListener('resize', size);
+            const still = matchMedia('(prefers-reduced-motion:reduce)').matches; let p = 0;
+            (function loop() {
+                const t = still ? .1 : scrollY / Math.max(1, document.body.scrollHeight - innerHeight); p += (t - p) * .06;
+                if (!still) coins.forEach((o, i) => { o.rotation.y += .012; o.rotation.x += .004; o.position.y += Math.sin(Date.now() / 900 + i) * .006 });
+                const q = -.4 + p * 4.2, rad = 38 - Math.sin(p * Math.PI) * 8; C.position.set(Math.sin(q) * rad * fit, (13 + Math.sin(p * 6) * 3) * fit, Math.cos(q) * rad * fit); C.lookAt(0, 4, 0); R.render(S, C); requestAnimationFrame(loop)
+            })()
+        } catch (e) { $('w').remove() }
+    </script>
+</body>
+
+</html>

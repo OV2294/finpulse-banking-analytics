@@ -1,0 +1,5 @@
+,MAE,RMSE,MAPE,CV_MAE
+Seasonal naive,976.28,2212.71,130.54,
+Ridge regression,590.07,1171.42,137.28,536.56
+Random forest,110.41,313.83,10.17,122.22
+Gradient boosting,121.34,359.81,10.27,138.5

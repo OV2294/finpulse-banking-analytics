@@ -1,0 +1,14 @@
+feature,importance
+lag1,0.559
+month_end,0.197
+lag2,0.055
+dom,0.05
+roll7,0.035
+lag28,0.034
+trend,0.022
+month_start,0.017
+lag14,0.013
+roll30,0.008
+lag7,0.005
+month,0.003
+dow,0.001

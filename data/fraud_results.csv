@@ -1,0 +1,5 @@
+model,Precision,Recall,F1,PR-AUC
+Logistic regression,0.888,0.781,0.831,0.882
+Random forest,0.855,0.874,0.864,0.923
+Gradient boosting,0.812,0.861,0.835,0.906
+Isolation forest,0.206,0.292,0.242,0.247
