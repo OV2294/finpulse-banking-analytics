@@ -56,7 +56,7 @@ Run these from the project folder, in this order:
 python pipeline.py
 python fraud.py
 python extras.py
-python report.py        # overwrites the report, including manual edits
+python report.py        
 streamlit run app.py    # opens http://localhost:8501
 ```
 
