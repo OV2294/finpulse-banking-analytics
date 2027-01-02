@@ -8,7 +8,7 @@ from sklearn.linear_model import Ridge
 from statsmodels.tsa.seasonal import STL, seasonal_decompose
 
 st.set_page_config(page_title="FinPulse: Banking Transaction Forecasting and Fraud Anomaly Analysis",
-                   page_icon="💠", layout="wide")
+                   page_icon="favicon.png", layout="wide")
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap');
 html,body,.stApp,h1,h2,h3{font-family:Poppins,sans-serif!important}.stApp{background:radial-gradient(420px 420px at 95% 5%,#f4b40055,transparent 70%),radial-gradient(700px 600px at 0% 40%,#2e4a6bcc,transparent 70%),radial-gradient(600px 500px at 80% 85%,#6b8fb366,transparent 70%),#121a2a;background-attachment:fixed;color:#e6ecf4}
