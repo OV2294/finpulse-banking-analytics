@@ -10,19 +10,29 @@ from statsmodels.tsa.seasonal import STL, seasonal_decompose
 st.set_page_config(page_title="FinPulse: Banking Transaction Forecasting and Fraud Anomaly Analysis",
                    page_icon="💠", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Manrope:wght@300;600;800&display=swap');
-html,body,.stApp{font-family:Manrope,sans-serif}
-.stApp{background:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/88px 100%,radial-gradient(circle at 80% 0,#0f3a4a,transparent 55%),#06131f}
-header[data-testid="stHeader"]{background:transparent}
-[data-testid="stDecoration"]{display:none}
-[data-testid="stSidebar"]{background:#081b29;border-right:1px solid #e8c26844}
-.hero h1{font-size:3rem;font-weight:800;margin:0;color:#e8c268}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
-.card,.tbl{background:#0b2233cc;border:1px solid #e8c26844;border-radius:10px}
-.card{padding:18px 22px;border-top:3px solid #e8c268}.card b{display:block;font:500 1.6rem 'IBM Plex Mono',monospace;color:#7fe3c8}.card span{opacity:.75;font-size:.8rem}
-.tbl{max-height:380px;overflow:auto;padding:6px 14px}.tbl table{width:100%;border-collapse:collapse}
-.tbl th,.tbl td{padding:9px;border:0!important;border-bottom:1px solid #ffffff18!important;text-align:right!important;white-space:nowrap}
-.tbl th{position:sticky;top:0;background:#0b2233;font-weight:800!important;color:#e8c268}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap');
+html,body,.stApp,h1,h2,h3{font-family:Poppins,sans-serif!important}.stApp{background:radial-gradient(420px 420px at 95% 5%,#f4b40055,transparent 70%),radial-gradient(700px 600px at 0% 40%,#2e4a6bcc,transparent 70%),radial-gradient(600px 500px at 80% 85%,#6b8fb366,transparent 70%),#121a2a;background-attachment:fixed;color:#e6ecf4}
+header[data-testid="stHeader"]{background:transparent}[data-testid="stDecoration"]{display:none}
+[data-testid="stSidebar"]{background:#ffffff0d;backdrop-filter:blur(22px);border-right:1px solid #ffffff2e}
+.card,.tbl,.feat,.hero,[data-testid="stPlotlyChart"],.stTabs [data-baseweb="tab-list"]{background:linear-gradient(135deg,#ffffff1f,#ffffff08);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff33,0 18px 50px #0006;border-radius:10px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:26px}.hero{flex-wrap:nowrap!important}.hero>div{flex:1 1 55%}.hero img{flex:0 1 45%;min-width:0;max-width:420px;height:auto}@media(max-width:700px){.hero{flex-wrap:wrap!important}.hero>div{flex-basis:100%}.hero img{flex-basis:100%}}
+.hero h1{font-size:2.5rem;line-height:1.15;margin:12px 0}.hero i{font-style:normal;color:#f4b400}.pill{border:1px solid #f4b400;border-radius:30px;padding:3px 14px;font-size:.8rem}
+.feat{display:flex;flex-wrap:wrap;gap:12px 34px;padding:16px 24px;margin-top:14px}.feat div{display:flex;gap:12px;align-items:center}.feat em{font-style:normal;font-size:1.6rem;color:#f4b400}.feat b{display:block}.feat span{font-size:.8rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}.card{padding:18px 22px}.card b{display:block;font-size:1.7rem;color:#f4b400}.card span{font-size:.8rem}
+.stTabs [data-baseweb="tab-list"]{padding:4px 16px}[data-testid="stPlotlyChart"]{padding:8px;overflow:hidden}
+.tbl{max-height:380px;overflow:auto;padding:6px 14px;margin-bottom:1rem}.tbl table{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:9px;border:0!important;border-bottom:1px solid #ffffff1f!important;text-align:right!important;white-space:nowrap}.tbl th{top:0;backdrop-filter:blur(18px);font-weight:700!important}
+@media(max-width:640px){
+.block-container{padding:3.5rem .8rem 2rem!important}
+.hero{padding:16px;text-align:center}.hero h1{font-size:1.8rem}
+.hero img{max-width:260px;margin:auto}
+.feat{flex-direction:column;padding:14px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:12px}.card b{font-size:1.15rem;overflow-wrap:anywhere}
+.stTabs [data-baseweb="tab-list"]{overflow-x:auto;padding:4px 10px;gap:14px}
+.tbl{padding:4px 8px}.tbl th,.tbl td{padding:6px;font-size:.74rem}
+h2,h3{font-size:1.15rem!important}
+}
 </style>""", unsafe_allow_html=True)
 
 
@@ -36,6 +46,8 @@ def prepare(raw, dc, ac, fmt):
     dates = pd.to_datetime(raw[dc].astype(str), format=fmt, errors="coerce")
     t = pd.DataFrame({"date": dates.dt.normalize(), "amount": pd.to_numeric(
         raw[ac], errors="coerce")}).dropna()
+    if fmt == "%y%m%d":
+        t = t[t.amount > 0]
     d = t.groupby("date").amount.agg(count="size", value="sum",
                                      mean="mean").asfreq("D").fillna(0)
     if len(d) >= 60:
@@ -89,8 +101,9 @@ def table(t, title, note=""):
 
 
 def show(f):
-    f.update_layout(template="plotly_dark", paper_bgcolor="rgba(255,255,255,.04)", plot_bgcolor="rgba(0,0,0,0)",
-                    margin=dict(t=50, b=20, l=20, r=20), colorway=["#1fb6a6", "#e8c268", "#ff6b6b", "#7fe3c8"])
+    f.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                    margin=dict(t=50, b=20, l=20, r=20), colorway=["#6b8fb3", "#f4b400", "#ff5a5a", "#e6ecf4"])
+    f.update_layout(legend=dict(orientation="h", y=-0.25, x=0, title_text=""))
     st.plotly_chart(f, width="stretch")
 
 
@@ -118,8 +131,8 @@ if len(d) < 60:
     st.warning("Pick a range of at least 60 days.")
     st.stop()
 
-st.markdown(
-    f'<div class="hero"><h1>FinPulse: Banking Transaction Forecasting and Fraud Anomaly Analysis</h1>{"Your dataset" if up else "Czech bank transactions (Berka, PKDD’99), in CZK"}</div>', unsafe_allow_html=True)
+source = "your uploaded dataset" if up else "a Czech bank (Berka, PKDD’99), in CZK"
+st.markdown(f'''<div class="hero"><div><span class="pill">Banking analytics</span><h1>FinPulse<br><i>Spot the unusual.</i></h1>Transaction forecasting and fraud anomaly analysis of {source}.</div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2MDAgNDIwJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J2cnIHgxPScwJyB5MT0nMCcgeDI9JzAnIHkyPScxJz48c3RvcCBzdG9wLWNvbG9yPScjZmZlM2EwJy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjZDk5MjJiJy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGVsbGlwc2UgY3g9JzMxMCcgY3k9JzM3MCcgcng9JzI5MCcgcnk9JzI2JyBmaWxsPScjMGIxNDI0Jy8+PHBhdGggZD0nTTkwIDE1MEwzOTAgOTBsMTcwIDU1djI1SDkweicgZmlsbD0nIzNkNWE4MCcvPjxwYXRoIGQ9J00xMDAgMTcwaDQ1MHYxOTBIMTAweicgZmlsbD0nIzI0M2I1YycvPjxyZWN0IHg9JzExNScgeT0nMTg1JyB3aWR0aD0nNDAnIGhlaWdodD0nNjInIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzEuMDAnLz48cGF0aCBkPSdNMTM1IDE4NXY2Micgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PScxNjMnIHk9JzE4NScgd2lkdGg9JzQwJyBoZWlnaHQ9JzYyJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTE4MyAxODV2NjInIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nMjExJyB5PScxODUnIHdpZHRoPSc0MCcgaGVpZ2h0PSc2MicgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMC43MCcvPjxwYXRoIGQ9J00yMzEgMTg1djYyJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzI1OScgeT0nMTg1JyB3aWR0aD0nNDAnIGhlaWdodD0nNjInIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzEuMDAnLz48cGF0aCBkPSdNMjc5IDE4NXY2Micgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PSczMDcnIHk9JzE4NScgd2lkdGg9JzQwJyBoZWlnaHQ9JzYyJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTMyNyAxODV2NjInIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nMzU1JyB5PScxODUnIHdpZHRoPSc0MCcgaGVpZ2h0PSc2MicgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMC43MCcvPjxwYXRoIGQ9J00zNzUgMTg1djYyJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzQwMycgeT0nMTg1JyB3aWR0aD0nNDAnIGhlaWdodD0nNjInIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzEuMDAnLz48cGF0aCBkPSdNNDIzIDE4NXY2Micgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PSc0NTEnIHk9JzE4NScgd2lkdGg9JzQwJyBoZWlnaHQ9JzYyJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTQ3MSAxODV2NjInIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nNDk5JyB5PScxODUnIHdpZHRoPSc0MCcgaGVpZ2h0PSc2MicgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMC43MCcvPjxwYXRoIGQ9J001MTkgMTg1djYyJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzExNScgeT0nMjY4JyB3aWR0aD0nNDAnIGhlaWdodD0nOTAnIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzAuODUnLz48cGF0aCBkPSdNMTM1IDI2OHY5MCcgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PScxNjMnIHk9JzI2OCcgd2lkdGg9JzQwJyBoZWlnaHQ9JzkwJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjcwJy8+PHBhdGggZD0nTTE4MyAyNjh2OTAnIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nMjExJyB5PScyNjgnIHdpZHRoPSc0MCcgaGVpZ2h0PSc5MCcgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMS4wMCcvPjxwYXRoIGQ9J00yMzEgMjY4djkwJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzI1OScgeT0nMjY4JyB3aWR0aD0nNDAnIGhlaWdodD0nOTAnIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzAuODUnLz48cGF0aCBkPSdNMjc5IDI2OHY5MCcgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PSczMDcnIHk9JzI2OCcgd2lkdGg9JzQwJyBoZWlnaHQ9JzkwJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjcwJy8+PHBhdGggZD0nTTMyNyAyNjh2OTAnIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nMzU1JyB5PScyNjgnIHdpZHRoPSc0MCcgaGVpZ2h0PSc5MCcgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMS4wMCcvPjxwYXRoIGQ9J00zNzUgMjY4djkwJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzQwMycgeT0nMjY4JyB3aWR0aD0nNDAnIGhlaWdodD0nOTAnIGZpbGw9J3VybCgjZyknIG9wYWNpdHk9JzAuODUnLz48cGF0aCBkPSdNNDIzIDI2OHY5MCcgc3Ryb2tlPScjMjQzYjVjJyBzdHJva2Utd2lkdGg9JzMnLz48cmVjdCB4PSc0NTEnIHk9JzI2OCcgd2lkdGg9JzQwJyBoZWlnaHQ9JzkwJyBmaWxsPSd1cmwoI2cpJyBvcGFjaXR5PScwLjcwJy8+PHBhdGggZD0nTTQ3MSAyNjh2OTAnIHN0cm9rZT0nIzI0M2I1Yycgc3Ryb2tlLXdpZHRoPSczJy8+PHJlY3QgeD0nNDk5JyB5PScyNjgnIHdpZHRoPSc0MCcgaGVpZ2h0PSc5MCcgZmlsbD0ndXJsKCNnKScgb3BhY2l0eT0nMS4wMCcvPjxwYXRoIGQ9J001MTkgMjY4djkwJyBzdHJva2U9JyMyNDNiNWMnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzkwJyB5PScyNTInIHdpZHRoPSc0NzAnIGhlaWdodD0nMTInIGZpbGw9JyM2YjhmYjMnLz48cmVjdCB4PScyODUnIHk9JzI5MCcgd2lkdGg9JzcwJyBoZWlnaHQ9JzcwJyBmaWxsPScjMWExYTFhJyBzdHJva2U9JyNmNGI0MDAnIHN0cm9rZS13aWR0aD0nNCcvPjx0ZXh0IHg9JzMyMCcgeT0nMTQ1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nQXJpYWwnIGZvbnQtd2VpZ2h0PSc4MDAnIGZvbnQtc2l6ZT0nMzQnIGZpbGw9JyNmNGI0MDAnPkJBTks8L3RleHQ+PGcgdHJhbnNmb3JtPSd0cmFuc2xhdGUoNTUgMzYwKSBzY2FsZSgxKScgZmlsbD0nIzEyMjgzYSc+PHBhdGggZD0nTS00IDB2LTUwaDhWMCcvPjxjaXJjbGUgY3k9Jy03NScgcj0nMzgnLz48Y2lyY2xlIGN4PScxOCcgY3k9Jy01NScgcj0nMjQnLz48L2c+PGcgdHJhbnNmb3JtPSd0cmFuc2xhdGUoODUgMzYwKSBzY2FsZSgwLjcpJyBmaWxsPScjMTIyODNhJz48cGF0aCBkPSdNLTQgMHYtNTBoOFYwJy8+PGNpcmNsZSBjeT0nLTc1JyByPSczOCcvPjxjaXJjbGUgY3g9JzE4JyBjeT0nLTU1JyByPScyNCcvPjwvZz48ZyB0cmFuc2Zvcm09J3RyYW5zbGF0ZSg1NzUgMzYwKSBzY2FsZSgwLjg1KScgZmlsbD0nIzEyMjgzYSc+PHBhdGggZD0nTS00IDB2LTUwaDhWMCcvPjxjaXJjbGUgY3k9Jy03NScgcj0nMzgnLz48Y2lyY2xlIGN4PScxOCcgY3k9Jy01NScgcj0nMjQnLz48L2c+PHBhdGggZD0nTTEzMCAzNzhoMTIwTTMzMCAzODZoMTcwTTIwMCAzOTZoOTAnIHN0cm9rZT0nI2Y0YjQwMCcgc3Ryb2tlLXdpZHRoPSczJyBvcGFjaXR5PScuNScvPjwvc3ZnPg==" alt="Bank building at dusk"></div><div class="feat"><div><em>◆</em><span><b>Forecasting</b>Daily and monthly models</span></div><div><em>⚡</em><span><b>Anomaly detection</b>Unusual days flagged</span></div><div><em>♥</em><span><b>Fraud study</b>Tested on simulated cases</span></div></div>''', unsafe_allow_html=True)
 k = [("Transactions", f"{d['count'].sum():,.0f}"), ("Total value", f"{d.value.sum()/1e6:,.1f} M"),
      ("Busiest day", f"{d['count'].max():,.0f}"), ("Anomaly days", int(d.anomaly.sum()))]
 st.markdown('<div class="cards">'+"".join(
@@ -140,7 +153,7 @@ with b:
     f = go.Figure(go.Scatter(x=m.index, y=m.value, name="Monthly value"))
     marked = hits[hits > 0]
     f.add_scatter(x=marked.index, y=m.value.loc[marked.index], mode="markers", name="Month with anomaly days",
-                  marker=dict(color="#ff6b6b", size=11), customdata=marked.values, hovertemplate="%{x|%b %Y}<br>Anomaly days: %{customdata}<extra></extra>")
+                  marker=dict(color="#ff5a5a", size=11), customdata=marked.values, hovertemplate="%{x|%b %Y}<br>Anomaly days: %{customdata}<extra></extra>")
     f.update_layout(title="Monthly value and anomalies")
     show(f)
     table(x.drop(columns="anomaly").sort_values(
@@ -175,11 +188,18 @@ with g:
         show(px.bar(fr, barmode="group"))
         fl = pd.read_csv("data/fraud_flags.csv")
         st.subheader("Alert threshold")
-        cut = st.slider("Alert threshold (random forest score)", .05, .95, .5)
+        cut = st.slider("Alert threshold (random forest score)", .5, .95, .5)
         al = fl[fl.score >= cut]
         n = int(al.is_fraud.sum())
-        st.caption(
-            f"{len(al):,} alerts: {n:,} simulated fraud and {len(al)-n:,} false alarms.")
+        precision = f"{n/len(al):.1%}" if len(al) else "–"
+        k = [("Alerts raised", f"{len(al):,}"),
+             ("Simulated fraud caught",
+              f"{n:,} of {int(fl.is_fraud.sum()):,}"),
+             ("False alarms", f"{len(al)-n:,}"),
+             ("Precision at this score", precision)]
+        st.markdown('<div class="cards">'+"".join(
+            f'<div class="card"><span>{a}</span><b>{b}</b></div>' for a, b in k)+'</div>',
+            unsafe_allow_html=True)
         table(al.nlargest(500, "score"), "Top 500 alerts")
 with h:
     if up:
