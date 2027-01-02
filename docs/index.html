@@ -44,7 +44,7 @@
 
         nav {
             position: sticky;
-            top: env(safe-area-inset-top, 0px);
+            top: calc(env(safe-area-inset-top, 0px) + 14px);
             z-index: 9;
             display: flex;
             gap: 22px;
@@ -65,6 +65,16 @@
         h2 i {
             font-style: normal;
             color: #f4b400
+        }
+
+        nav strong a {
+            color: inherit;
+            font-size: inherit;
+            text-decoration: none
+        }
+
+        nav strong a:hover {
+            color: inherit
         }
 
         nav a {
@@ -311,6 +321,7 @@
                 justify-content: center;
                 gap: 4px 14px;
                 padding: 10px;
+                top: calc(env(safe-area-inset-top, 0px) + 6px);
                 white-space: normal
             }
 
@@ -363,9 +374,9 @@
 
 <body>
     <div class="w">
-        <nav class="gl" aria-label="Main"><strong>Fin<i>Pulse</i></strong><a href="#activity">Activity</a><a
-                href="#models">Models</a><a href="#fraud">Fraud</a><a href="#forecast">Forecast</a><a class="btn"
-                href="#alerts">Try alerts →</a></nav>
+        <nav class="gl" aria-label="Main"><strong><a href="#top">Fin<i>Pulse</i></a></strong><a
+                href="#activity">Activity</a><a href="#models">Models</a><a href="#fraud">Fraud</a><a
+                href="#forecast">Forecast</a><a class="btn" href="#alerts">Try alerts →</a></nav>
         <header class="hero">
             <div><span class="pill">Real bank data · 1993–1998</span>
                 <h1>Read every transaction. <i>Spot the unusual.</i></h1>
